@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Comune · Gestione Utenze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --bg:       #F7F5F0;
+  --surface:  #FFFFFF;
+  --surface2: #F0EDE6;
+  --border:   #E2DDD5;
+  --border2:  #CBC4B8;
+  --text:     #1A1714;
+  --text2:    #6B6359;
+  --text3:    #A09890;
+  --green:    #1A7A5A;
+  --green-bg: #E8F5EE;
+  --green-bd: #A8DEC5;
+  --amber:    #B45309;
+  --amber-bg: #FEF3C7;
+  --amber-bd: #FCD34D;
+  --red:      #B91C1C;
+  --red-bg:   #FEE2E2;
+  --red-bd:   #FCA5A5;
+  --blue:     #1D4ED8;
+  --blue-bg:  #DBEAFE;
+  --blue-bd:  #93C5FD;
+  --r:        8px;
+  --r-lg:     12px;
+  --r-xl:     16px;
+  --shadow:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ─── LAYOUT ─────────────────────────────────── */
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px 80px;
+}
+
+/* ─── HEADER ─────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.app-logo {
+  width: 44px; height: 44px;
+  background: var(--text);
+  border-radius: var(--r-lg);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bg);
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.app-title { font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+.app-sub   { font-size: 13px; color: var(--text2); margin-top: 1px; }
+
+/* ─── TABS ────────────────────────────────────── */
+.tabs {
+  display: flex; gap: 2px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.tab {
+  flex: 1; padding: 8px 4px;
+  border: none; background: transparent;
+  border-radius: var(--r);
+  font-size: 12px; font-weight: 400;
+  color: var(--text2); cursor: pointer;
+  transition: all .18s; display: flex;
+  align-items: center; justify-content: center; gap: 5px;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab i { font-size: 14px; }
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,.5); }
+
+/* ─── SECTIONS ────────────────────────────────── */
+.sec { display: none; }
+.sec.active { display: block; }
+
+/* ─── CARDS ───────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--text); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 7px;
+}
+.card-title i { color: var(--text2); font-size: 15px; }
+
+/* ─── STAT GRID ───────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px 12px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-val { font-size: 24px; font-weight: 600; letter-spacing: -.5px; }
+.stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; font-weight: 500; }
+
+/* ─── PROGRESS ────────────────────────────────── */
+.prog {
+  height: 5px; background: var(--surface2);
+  border-radius: 99px; overflow: hidden; margin: 10px 0;
+}
+.prog-fill {
+  height: 100%; border-radius: 99px;
+  background: var(--green);
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ─── STUDENT PILLS ───────────────────────────── */
+.pills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pill {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all .15s;
+}
+.pill.paid { background: var(--green-bg); border-color: var(--green-bd); }
+.pill-name { font-size: 13px; font-weight: 500; }
+.pill-sub  { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.pill.paid .pill-name { color: var(--green); }
+.pill.paid .pill-sub  { color: #2E7D5E; }
+.pill-amount { font-size: 13px; font-weight: 600; color: var(--text2); }
+.pill.paid .pill-amount { color: var(--green); }
+
+/* ─── BADGES ──────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .01em;
+}
+.badge.ok   { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.badge.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+.badge.err  { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-bd); }
+.badge.info { background: var(--blue-bg);  color: var(--blue);  border: 1px solid var(--blue-bd); }
+
+/* ─── ALERTS ──────────────────────────────────── */
+.alert {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 11px 13px; border-radius: var(--r);
+  font-size: 13px; margin-bottom: 12px;
+}
+.alert i { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.alert.success { background: var(--green-bg); color: var(--green);  border: 1px solid var(--green-bd); }
+.alert.error   { background: var(--red-bg);   color: var(--red);    border: 1px solid var(--red-bd); }
+.alert.info    { background: var(--blue-bg);  color: var(--blue);   border: 1px solid var(--blue-bd); }
+.alert.warn    { background: var(--amber-bg); color: var(--amber);  border: 1px solid var(--amber-bd); }
+
+/* ─── FORMS ───────────────────────────────────── */
+.fg { margin-bottom: 12px; }
+.fg label {
+  display: block; font-size: 12px; font-weight: 500;
+  color: var(--text2); margin-bottom: 5px;
+}
+.fg input, .fg select, .fg textarea {
+  width: 100%; padding: 9px 11px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r); font-size: 14px;
+  background: var(--surface); color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color .15s, box-shadow .15s;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+  outline: none; border-color: var(--text);
+  box-shadow: 0 0 0 3px rgba(26,23,20,.08);
+}
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ─── BUTTONS ─────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--r);
+  border: 1px solid var(--border2);
+  background: var(--surface); color: var(--text);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn:hover { background: var(--surface2); border-color: var(--border2); }
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn.primary:hover { background: #3A3530; }
+.btn.danger  { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+.btn.danger:hover { background: #FCD6D6; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+/* ─── DIVIDER ─────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+/* ─── AVATAR ──────────────────────────────────── */
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ─── RENT CARDS ──────────────────────────────── */
+.rent-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 18px 20px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 12px; }
+.month-btn {
+  padding: 7px 4px; border-radius: var(--r);
+  border: 1px solid var(--border); background: var(--surface2);
+  font-size: 11px; cursor: pointer; text-align: center;
+  transition: all .15s; color: var(--text2); font-weight: 500;
+  font-family: 'DM Mono', monospace;
+}
+.month-btn.paid  { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+.month-btn.due   { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+.month-btn.future { opacity: .4; cursor: default; }
+
+/* ─── LOG ─────────────────────────────────────── */
+.log-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.log-row:last-child { border-bottom: none; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.log-dot.paid  { background: var(--green); }
+.log-dot.added { background: var(--blue); }
+.log-dot.reset { background: var(--red); }
+
+/* ─── EMPTY STATE ─────────────────────────────── */
+.empty {
+  text-align: center; padding: 40px 20px;
+  color: var(--text2); font-size: 14px; line-height: 1.7;
+}
+.empty i { font-size: 36px; display: block; margin: 0 auto 12px; color: var(--text3); }
+
+/* ─── PIN INPUT ───────────────────────────────── */
+.pin-input {
+  font-size: 28px !important; letter-spacing: 10px !important;
+  text-align: center !important; font-family: 'DM Mono', monospace !important;
+  font-weight: 500 !important;
+}
+
+/* ─── BILL HEADER ─────────────────────────────── */
+.bill-head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 12px;
+}
+.bill-icon { font-size: 22px; flex-shrink: 0; }
+.bill-info-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+
+/* ─── MODAL ───────────────────────────────────── */
+#modal-root {
+  position: fixed; inset: 0; z-index: 200;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.45);
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display:inline-block; animation: spin .8s linear infinite; }
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 22px 22px 18px;
+  width: 100%; max-width: 360px;
+  box-shadow: var(--shadow-md);
+  animation: modalIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ─── ADMIN FIELDS ────────────────────────────── */
+.student-date-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.student-date-row:last-child { border-bottom: none; }
+.quota-preview {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px; margin-top: 10px;
+}
+.quota-row {
+  display: flex; justify-content: space-between;
+  font-size: 12px; padding: 3px 0;
+}
+
+/* ─── PROP ROW ────────────────────────────────── */
+.prop-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.prop-row:last-child { border-bottom: none; }
+
+/* ─── SECTION LABEL ───────────────────────────── */
+.section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 10px; margin-top: 4px;
+}
+
+/* ─── STAT CHART ──────────────────────────────── */
+.chart-bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin: 6px 0 4px; }
+.chart-bar-col  { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+.chart-bar      { width: 100%; border-radius: 5px 5px 0 0; transition: height .4s; background: var(--text); }
+.chart-bar-lbl  { font-size: 10px; color: var(--text2); font-weight: 500; }
+
+/* ─── RESPONSIVE ──────────────────────────────── */
+@media(max-width:480px){
+  .fr { grid-template-columns: 1fr; }
+  .pills-grid { grid-template-columns: 1fr; }
+  .stat-val { font-size: 20px; }
+  .tab span { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="app-logo"><i class="ti ti-building-estate"></i></div>
+    <div style="flex:1">
+      <div class="app-title">Casa Comune</div>
+      <div class="app-sub">Appartamento condiviso · 4 studenti</div>
+    </div>
+    <div id="sync-status" style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0">
+      <i class="ti ti-loader-2 spin"></i> <span>Caricamento…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="sw('dashboard')"><i class="ti ti-layout-dashboard"></i><span>Riepilogo</span></button>
+    <button class="tab" onclick="sw('affitti')"><i class="ti ti-home"></i><span>Affitti</span></button>
+    <button class="tab" onclick="sw('pagamento')"><i class="ti ti-credit-card"></i><span>Paga</span></button>
+    <button class="tab" onclick="sw('admin')"><i class="ti ti-shield-lock"></i><span>Admin</span></button>
+    <button class="tab" onclick="sw('log')"><i class="ti ti-history"></i><span>Storico</span></button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="sec active">
+    <div id="dash-stats" class="stat-grid"></div>
+    <div id="dash-bills"></div>
+  </div>
+
+  <!-- AFFITTI -->
+  <div id="tab-affitti" class="sec">
+    <div id="rent-section"></div>
+  </div>
+
+  <!-- PAGAMENTO -->
+  <div id="tab-pagamento" class="sec">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-credit-card"></i> Registra pagamento</div>
+      <div class="fg"><label>Il tuo nome</label>
+        <select id="pay-student"><option value="">— scegli —</option></select>
+      </div>
+      <div class="fg"><label>Cosa vuoi pagare</label>
+        <select id="pay-type">
+          <option value="">— scegli —</option>
+          <option value="bill">Bolletta</option>
+          <option value="rent">Affitto mensile</option>
+        </select>
+      </div>
+      <div id="pay-sub"></div>
+      <div id="pay-info"></div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="initPay()"><i class="ti ti-lock"></i> Conferma con PIN</button>
+      </div>
+    </div>
+    <div class="alert info"><i class="ti ti-info-circle"></i> Il pagamento viene registrato con data e ora e non può essere annullato senza il proprietario.</div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="sec">
+    <div id="admin-gate">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-shield-lock"></i> Area Proprietario</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Inserisci il PIN del proprietario per accedere alle funzioni di gestione.</p>
+        <div class="fg"><label>PIN Proprietario</label>
+          <input type="password" id="adm-pin" class="pin-input" maxlength="4" placeholder="••••" oninput="if(this.value.length===4)chkAdm()">
+        </div>
+        <div id="adm-pin-err"></div>
+      </div>
+    </div>
+    <div id="admin-panel" style="display:none">
+      <!-- Add bill -->
+      <div class="card">
+        <div class="card-title"><i class="ti ti-plus"></i> Aggiungi bolletta</div>
+        <div class="fg"><label>Tipo utenza</label>
+          <select id="new-type">
+            <option value="Luce">⚡ Luce</option>
+            <option value="Gas">🔥 Gas</option>
+            <option value="Acqua">💧 Acqua</option>
+            <option value="Internet">📶 Internet</option>
+            <option value="Condominio">🏢 Condominio</option>
+          </select>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Importo totale (€)</label><input type="number" id="new-amount" placeholder="es. 120" min="0" step="0.01" oninput="updateQuotaPreview()"></div>
+          <div class="fg"><label>Scadenza</label><input type="date" id="new-due"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Inizio periodo</label><input type="date" id="new-period-start" onchange="renderStudentDates()"></div>
+          <div class="fg"><label>Fine periodo</label><input type="date" id="new-period-end" onchange="renderStudentDates()"></div>
+        </div>
+        <div class="fg"><label>Note (opzionale)</label><input type="text" id="new-note" placeholder="es. Bimestre gen–feb"></div>
+        <hr class="divider">
+        <div class="section-label"><i class="ti ti-calendar-user"></i> Date ingresso per quota proporzionale <span style="font-weight:400;text-transform:none;font-size:11px">(vuoto = tutto il periodo)</span></div>
+        <div id="student-dates"></div>
+        <div id="quota-preview"></div>
+        <div class="btn-row"><button class="btn primary" onclick="addBill()"><i class="ti ti-plus"></i> Aggiungi bolletta</button></div>
+        <div id="add-msg"></div>
+      </div>
+      <!-- Rent management -->
+      <div class="card">
+        <div class="card-title"><i class="ti ti-home"></i> Gestione affitti per studente</div>
+        <div id="adm-rent"></div>
+      </div>
+      <!-- Students -->
+      <div class="card">
+        <div class="card-title"><i class="ti ti-users"></i> Gestione studenti</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Modifica nomi e PIN personali degli inquilini.</p>
+        <div id="student-mgmt"></div>
+      </div>
+      <!-- Bills management -->
+      <div class="card">
+        <div class="card-title"><i class="ti ti-trash"></i> Gestione bollette</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Elimina o resetta pagamenti.</p>
+        <div id="admin-bills"></div>
+      </div>
+      <!-- Change admin PIN -->
+      <div class="card">
+        <div class="card-title"><i class="ti ti-key"></i> PIN Proprietario</div>
+        <div class="fg"><label>Nuovo PIN (4 cifre)</label>
+          <input type="password" id="adm-new-pin" class="pin-input" maxlength="4" placeholder="••••">
+        </div>
+        <div id="adm-pin-change-msg"></div>
+        <div class="btn-row"><button class="btn primary" onclick="changeAdminPin()"><i class="ti ti-check"></i> Salva nuovo PIN</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div id="tab-log" class="sec">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-history"></i> Registro eventi</div>
+      <div id="log-list"></div>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+
+<!-- MODAL -->
+<div id="modal-root">
+  <div class="modal-box" id="modal-box">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ─── CONSTANTS ───────────────────────────────────────────────────────────
+const SC = ['#E8F5EE','#DBEAFE','#FEF3C7','#FEE2E2'];
+const ST = ['#1A7A5A','#1D4ED8','#B45309','#B91C1C'];
+const ICONS = { Luce:'⚡', Gas:'🔥', Acqua:'💧', Internet:'📶', Condominio:'🏢' };
+const MONTHS = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+
+// ─── SUPABASE CONFIG ──────────────────────────────────────────────────────
+const SB_URL = 'https://gjxdfdpiwqcjuifsotiu.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqeGRmZHBpd3FjanVpZnNvdGl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MDk1OTgsImV4cCI6MjA5NjQ4NTU5OH0.m9ITXsmqRKQswB1CvPMg9fmKe9WQ2vxaSh9Dmn4QknQ';
+const SB_ROW_ID = 1;
+
+let state, adminUnlocked = false, pendingPay = null;
+let syncChannel = null;
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+function defState() {
+  return {
+    adminPin: '2908',
+    students: [
+      { id:'s1', name:'Studente 1', pin:'1111' },
+      { id:'s2', name:'Studente 2', pin:'2222' },
+      { id:'s3', name:'Studente 3', pin:'3333' },
+      { id:'s4', name:'Studente 4', pin:'4444' }
+    ],
+    bills: [], rents: [], log: []
+  };
+}
+
+// ─── SYNC UI ──────────────────────────────────────────────────────────────
+function setSyncStatus(status) {
+  // status: 'syncing' | 'ok' | 'error' | 'live'
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = {
+    syncing: { icon:'ti-loader-2', label:'Sincronizzazione…', color:'var(--text2)',   spin:true  },
+    ok:      { icon:'ti-cloud-check', label:'Salvato',        color:'var(--green)',   spin:false },
+    error:   { icon:'ti-cloud-x',  label:'Errore sync',       color:'var(--red)',     spin:false },
+    live:    { icon:'ti-wifi',     label:'In tempo reale',    color:'var(--blue)',    spin:false },
+  };
+  const s = map[status] || map.ok;
+  el.innerHTML = `<i class="ti ${s.icon}${s.spin?' spin':''}"></i> <span>${s.label}</span>`;
+  el.style.color = s.color;
+}
+
+// ─── SUPABASE HELPERS ─────────────────────────────────────────────────────
+async function sbFetch(path, options = {}) {
+  const res = await fetch(`${SB_URL}/rest/v1${path}`, {
+    ...options,
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': `Bearer ${SB_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation',
+      ...(options.headers || {})
+    }
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Supabase error ${res.status}: ${err}`);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function loadState() {
+  setSyncStatus('syncing');
+  try {
+    const rows = await sbFetch(`/app_state?id=eq.${SB_ROW_ID}&select=data`);
+    if (rows && rows.length > 0 && rows[0].data) {
+      state = JSON.parse(rows[0].data);
+    } else {
+      state = defState();
+      // Insert initial row
+      await sbFetch('/app_state', {
+        method: 'POST',
+        body: JSON.stringify({ id: SB_ROW_ID, data: JSON.stringify(state) })
+      });
+    }
+    if (!state.rents)    state.rents = [];
+    if (!state.adminPin) state.adminPin = '2908';
+    setSyncStatus('live');
+    startRealtimeSync();
+  } catch(e) {
+    console.error('Load error:', e);
+    // Fallback to localStorage
+    try {
+      const raw = localStorage.getItem('casa_comune_v1');
+      state = raw ? JSON.parse(raw) : defState();
+    } catch(_) { state = defState(); }
+    if (!state.rents)    state.rents = [];
+    if (!state.adminPin) state.adminPin = '2908';
+    setSyncStatus('error');
+  }
+}
+
+async function saveState() {
+  // Always save locally as backup
+  try { localStorage.setItem('casa_comune_v1', JSON.stringify(state)); } catch(_) {}
+  setSyncStatus('syncing');
+  try {
+    await sbFetch(`/app_state?id=eq.${SB_ROW_ID}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ data: JSON.stringify(state) })
+    });
+    setSyncStatus('ok');
+    setTimeout(() => setSyncStatus('live'), 1800);
+  } catch(e) {
+    console.error('Save error:', e);
+    setSyncStatus('error');
+  }
+}
+
+// ─── REALTIME SYNC ────────────────────────────────────────────────────────
+function startRealtimeSync() {
+  // Supabase Realtime via WebSocket
+  const wsUrl = `${SB_URL.replace('https','wss')}/realtime/v1/websocket?apikey=${SB_KEY}&vsn=1.0.0`;
+  let ws, reconnectTimer;
+
+  function connect() {
+    try {
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        // Join channel for postgres changes on app_state
+        ws.send(JSON.stringify({
+          topic: 'realtime:public:app_state',
+          event: 'phx_join',
+          payload: { config: { broadcast: { self: false }, presence: {}, postgres_changes: [{ event: 'UPDATE', schema: 'public', table: 'app_state' }] } },
+          ref: '1'
+        }));
+        setSyncStatus('live');
+      };
+
+      ws.onmessage = async (msg) => {
+        try {
+          const data = JSON.parse(msg.data);
+          // Heartbeat response
+          if (data.event === 'phx_reply' && data.ref === 'heartbeat') return;
+          // Postgres change
+          if (data.event === 'postgres_changes' || (data.payload && data.payload.data && data.payload.data.type === 'UPDATE')) {
+            const newData = data.payload?.data?.record?.data || data.payload?.record?.data;
+            if (newData) {
+              const incoming = JSON.parse(newData);
+              state = incoming;
+              if (!state.rents)    state.rents = [];
+              if (!state.adminPin) state.adminPin = '2908';
+              renderAll();
+              setSyncStatus('live');
+            }
+          }
+        } catch(_) {}
+      };
+
+      ws.onclose = () => {
+        setSyncStatus('error');
+        reconnectTimer = setTimeout(connect, 5000);
+      };
+
+      ws.onerror = () => {
+        setSyncStatus('error');
+      };
+
+      // Heartbeat every 25s
+      setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'heartbeat' }));
+        }
+      }, 25000);
+
+    } catch(e) {
+      console.error('WS error:', e);
+      reconnectTimer = setTimeout(connect, 5000);
+    }
+  }
+
+  connect();
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────
+function ts() {
+  return new Date().toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function fmtDate(d) {
+  return d ? new Date(d+'T00:00:00').toLocaleDateString('it-IT') : '—';
+}
+function paidCount(b) { return b.payments ? Object.keys(b.payments).length : 0; }
+function isPaid(b, sid) { return b.payments && b.payments[sid]; }
+
+function calcQuota(bill, sid) {
+  if (!bill.periodStart || !bill.periodEnd) return bill.amount / 4;
+  const pStart = new Date(bill.periodStart+'T00:00:00');
+  const pEnd   = new Date(bill.periodEnd+'T00:00:00');
+  const sEntry = bill.studentDates && bill.studentDates[sid] ? bill.studentDates[sid] : bill.periodStart;
+  const sStart = new Date(sEntry+'T00:00:00');
+  const effStart = sStart < pStart ? pStart : sStart;
+  if (effStart > pEnd) return 0;
+  const studentDays = Math.round((pEnd - effStart)/86400000) + 1;
+  const totalStudentDays = state.students.reduce((sum, s) => {
+    const se = bill.studentDates && bill.studentDates[s.id] ? bill.studentDates[s.id] : bill.periodStart;
+    const ss = new Date(se+'T00:00:00');
+    const es = ss < pStart ? pStart : ss;
+    if (es > pEnd) return sum;
+    return sum + Math.round((pEnd - es)/86400000) + 1;
+  }, 0);
+  if (totalStudentDays === 0) return 0;
+  return (bill.amount * studentDays) / totalStudentDays;
+}
+
+// ─── RENDER DASHBOARD ────────────────────────────────────────────────────
+function renderDash() {
+  const tb = state.bills.length;
+  const tp = state.bills.reduce((a, b) => a + paidCount(b), 0);
+  const tc = state.bills.reduce((a, b) => a + state.students.reduce((s, st) =>
+    s + (isPaid(b, st.id) ? calcQuota(b, st.id) : 0), 0), 0);
+  const td = state.bills.reduce((a, b) => a + state.students.reduce((s, st) =>
+    s + calcQuota(b, st.id), 0), 0);
+  const pct = td > 0 ? (tc/td*100).toFixed(0) : 0;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat">
+      <div class="stat-val">${tb}</div>
+      <div class="stat-lbl">Bollette attive</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">${tp}<span style="font-size:14px;color:var(--text2)">/${tb*4}</span></div>
+      <div class="stat-lbl">Quote pagate</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">€${tc.toFixed(0)}</div>
+      <div class="stat-lbl">Raccolti · ${pct}%</div>
+    </div>`;
+
+  const bl = document.getElementById('dash-bills');
+  if (!state.bills.length) {
+    bl.innerHTML = `<div class="empty"><i class="ti ti-file-off"></i>Nessuna bolletta.<br><span style="font-size:13px">Il proprietario può aggiungerne dall'area Admin.</span></div>`;
+    return;
+  }
+  bl.innerHTML = state.bills.map(bill => {
+    const pc = paidCount(bill);
+    const hasProp = bill.periodStart && bill.periodEnd;
+    const badge = pc === 4
+      ? `<span class="badge ok"><i class="ti ti-check"></i> Saldata</span>`
+      : pc > 0
+        ? `<span class="badge warn"><i class="ti ti-clock"></i> ${pc}/4 paganti</span>`
+        : `<span class="badge err"><i class="ti ti-alert-circle"></i> In sospeso</span>`;
+    const propBadge = hasProp ? `<span class="badge info" style="margin-left:6px"><i class="ti ti-percentage"></i> Proporzionale</span>` : '';
+    const pills = state.students.map((s, i) => {
+      const paid = isPaid(bill, s.id);
+      const q = calcQuota(bill, s.id);
+      const sEntry = bill.studentDates && bill.studentDates[s.id] ? fmtDate(bill.studentDates[s.id]) : 'tutto il periodo';
+      return `<div class="pill ${paid?'paid':''}">
+        <div>
+          <div class="pill-name">${s.name}</div>
+          <div class="pill-sub">${paid ? '✓ '+bill.payments[s.id].ts : (hasProp?'Dal '+sEntry:'In attesa')}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="pill-amount">€${q.toFixed(2)}</div>
+          <i class="ti ti-${paid?'circle-check':'circle-dashed'}" style="font-size:15px;color:${paid?'var(--green)':'var(--text3)'}"></i>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="card">
+      <div class="bill-head">
+        <div style="display:flex;align-items:center;gap:10px;flex:1">
+          <span class="bill-icon">${ICONS[bill.type]||'📄'}</span>
+          <div>
+            <div style="font-size:15px;font-weight:600">${bill.type}${bill.note ? ' <span style="font-weight:400;font-size:13px;color:var(--text2)">— '+bill.note+'</span>' : ''}</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:2px">
+              <i class="ti ti-calendar" style="font-size:12px"></i> Scad. ${bill.due}
+              ${hasProp ? ' &nbsp;·&nbsp; '+fmtDate(bill.periodStart)+' – '+fmtDate(bill.periodEnd) : ''}
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:14px;font-weight:600">€${bill.amount.toFixed(2)}</div>
+          <div style="font-size:11px;color:var(--text2)">totale</div>
+        </div>
+      </div>
+      <div class="bill-info-row">${badge}${propBadge}</div>
+      <div class="prog"><div class="prog-fill" style="width:${(pc/4)*100}%"></div></div>
+      <div class="pills-grid">${pills}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER RENTS ────────────────────────────────────────────────────────
+function renderRents() {
+  const el = document.getElementById('rent-section');
+  if (!state.rents || !state.rents.length) {
+    el.innerHTML = `<div class="empty"><i class="ti ti-home-off"></i>Nessun contratto configurato.<br><span style="font-size:13px">Il proprietario può aggiungere gli affitti dall'area Admin.</span></div>`;
+    return;
+  }
+  const now = new Date();
+  el.innerHTML = state.rents.map(r => {
+    const s = state.students.find(x => x.id === r.studentId);
+    if (!s) return '';
+    const si = state.students.indexOf(s);
+    const end  = r.endDate ? new Date(r.endDate+'T00:00:00') : null;
+    const start= new Date(r.startDate+'T00:00:00');
+    const active = now >= start && (!end || now <= end);
+    const months = getContractMonths(r);
+    const paidMonths = r.paidMonths || {};
+    const totalPaid = Object.keys(paidMonths).length * r.amount;
+    const totalDue  = months.filter(m => !m.future).length * r.amount;
+    const arretrato = Math.max(0, totalDue - totalPaid);
+    return `<div class="rent-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div class="avatar" style="background:${SC[si]};color:${ST[si]}">${s.name.substring(0,2).toUpperCase()}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600">${s.name}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:1px">${fmtDate(r.startDate)} → ${r.endDate ? fmtDate(r.endDate) : 'In corso'} &nbsp;·&nbsp; €${r.amount.toFixed(2)}/mese</div>
+        </div>
+        <span class="badge ${active?'ok':'err'}">${active?'Attivo':'Scaduto'}</span>
+      </div>
+      <div style="display:flex;gap:16px;padding:10px 12px;background:var(--surface2);border-radius:var(--r);margin-bottom:4px">
+        <div><div style="font-size:12px;color:var(--text2)">Pagato</div><div style="font-size:15px;font-weight:600;color:var(--green)">€${totalPaid.toFixed(0)}</div></div>
+        <div><div style="font-size:12px;color:var(--text2)">Dovuto</div><div style="font-size:15px;font-weight:600">€${totalDue.toFixed(0)}</div></div>
+        <div><div style="font-size:12px;color:var(--text2)">Arretrato</div><div style="font-size:15px;font-weight:600;color:${arretrato>0?'var(--red)':'var(--green)'}">€${arretrato.toFixed(0)}</div></div>
+      </div>
+      <div class="month-grid">${months.map(m => `
+        <div class="month-btn ${m.future?'future':paidMonths[m.key]?'paid':'due'}"
+             title="${m.label}${paidMonths[m.key]?' · Pagato il '+paidMonths[m.key].ts:''}"
+        >${m.label}<br><span style="font-size:10px">${paidMonths[m.key]?'✓':'€'+r.amount.toFixed(0)}</span></div>
+      `).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function getContractMonths(r) {
+  const start = new Date(r.startDate+'T00:00:00');
+  const now   = new Date();
+  const end   = r.endDate ? new Date(r.endDate+'T00:00:00') : new Date(now.getFullYear(), now.getMonth()+2, 0);
+  const months = [];
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  const endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cur <= endMonth) {
+    const key   = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`;
+    const label = MONTHS[cur.getMonth()] + ' ' + String(cur.getFullYear()).slice(2);
+    const future = cur > new Date(now.getFullYear(), now.getMonth(), 1);
+    months.push({ key, label, future });
+    cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1);
+  }
+  return months;
+}
+
+// ─── RENDER PAY TAB ──────────────────────────────────────────────────────
+function renderPayTab() {
+  const sel = document.getElementById('pay-student');
+  const old = sel.value;
+  sel.innerHTML = '<option value="">— scegli —</option>' +
+    state.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  if (old) sel.value = old;
+  updatePaySub();
+}
+
+function updatePaySub() {
+  const sid  = document.getElementById('pay-student').value;
+  const type = document.getElementById('pay-type').value;
+  const sub  = document.getElementById('pay-sub');
+  document.getElementById('pay-info').innerHTML = '';
+  if (!sid || !type) { sub.innerHTML = ''; return; }
+  if (type === 'bill') {
+    const unpaid = state.bills.filter(b => !isPaid(b, sid));
+    if (!unpaid.length) {
+      sub.innerHTML = `<div class="alert warn"><i class="ti ti-check"></i> Tutte le bollette sono già pagate!</div>`;
+      return;
+    }
+    sub.innerHTML = `<div class="fg"><label>Seleziona la bolletta</label>
+      <select id="pay-bill">
+        <option value="">— scegli —</option>
+        ${unpaid.map(b => `<option value="${b.id}">${ICONS[b.type]||'📄'} ${b.type}${b.note?' ('+b.note+')':''} — €${calcQuota(b,sid).toFixed(2)}</option>`).join('')}
+      </select></div>`;
+    document.getElementById('pay-bill').addEventListener('change', e => {
+      const b = state.bills.find(x => x.id === e.target.value);
+      if (b) document.getElementById('pay-info').innerHTML =
+        `<div class="alert info"><i class="ti ti-info-circle"></i> Quota: <strong>€${calcQuota(b,sid).toFixed(2)}</strong> &nbsp;·&nbsp; Scadenza ${b.due}</div>`;
+    });
+  } else {
+    const myRents = state.rents.filter(r => r.studentId === sid);
+    if (!myRents.length) {
+      sub.innerHTML = `<div class="alert warn"><i class="ti ti-info-circle"></i> Nessun contratto di affitto trovato.</div>`;
+      return;
+    }
+    const r = myRents[0];
+    const months = getContractMonths(r).filter(m => !m.future && !(r.paidMonths && r.paidMonths[m.key]));
+    if (!months.length) {
+      sub.innerHTML = `<div class="alert warn"><i class="ti ti-check"></i> Tutti i mesi sono già pagati!</div>`;
+      return;
+    }
+    sub.innerHTML = `<div class="fg"><label>Mese da pagare</label>
+      <select id="pay-month">
+        <option value="">— scegli —</option>
+        ${months.map(m => `<option value="${m.key}">${m.label} — €${r.amount.toFixed(2)}</option>`).join('')}
+      </select></div>`;
+    document.getElementById('pay-month').addEventListener('change', e => {
+      if (e.target.value) document.getElementById('pay-info').innerHTML =
+        `<div class="alert info"><i class="ti ti-info-circle"></i> Affitto: <strong>€${r.amount.toFixed(2)}</strong> per ${months.find(m=>m.key===e.target.value)?.label}</div>`;
+    });
+  }
+}
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'pay-student' || e.target.id === 'pay-type') updatePaySub();
+});
+
+// ─── PAYMENT FLOW ────────────────────────────────────────────────────────
+function initPay() {
+  const sid  = document.getElementById('pay-student').value;
+  const type = document.getElementById('pay-type').value;
+  if (!sid || !type) { alert('Seleziona il tuo nome e il tipo di pagamento.'); return; }
+  const s = state.students.find(x => x.id === sid);
+  let desc = '', amount = 0;
+  if (type === 'bill') {
+    const bid = document.getElementById('pay-bill')?.value;
+    if (!bid) { alert('Seleziona una bolletta.'); return; }
+    const bill = state.bills.find(b => b.id === bid);
+    desc = `bolletta ${bill.type}`;
+    amount = calcQuota(bill, sid);
+    pendingPay = { type:'bill', sid, bid };
+  } else {
+    const mk = document.getElementById('pay-month')?.value;
+    if (!mk) { alert('Seleziona il mese.'); return; }
+    const r = state.rents.find(x => x.studentId === sid);
+    desc = 'affitto';
+    amount = r.amount;
+    pendingPay = { type:'rent', sid, rentId:r.id, monthKey:mk };
+  }
+  showModal(`
+    <div style="font-size:16px;font-weight:600;margin-bottom:4px"><i class="ti ti-lock"></i> Conferma pagamento</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Inserisci il tuo PIN per registrare <strong>€${amount.toFixed(2)}</strong> — ${desc}</div>
+    <div class="fg"><label>Il tuo PIN (4 cifre)</label>
+      <input type="password" id="pin-input" class="pin-input" maxlength="4" placeholder="••••" autofocus oninput="if(this.value.length===4)confirmPay()">
+    </div>
+    <div id="pin-err"></div>
+    <div class="btn-row"><button class="btn" onclick="closeModal()">Annulla</button></div>`);
+}
+
+function confirmPay() {
+  const pin = document.getElementById('pin-input').value;
+  const s   = state.students.find(x => x.id === pendingPay.sid);
+  if (pin !== s.pin) {
+    document.getElementById('pin-err').innerHTML = `<div class="alert error"><i class="ti ti-x"></i> PIN errato. Riprova.</div>`;
+    document.getElementById('pin-input').value = '';
+    return;
+  }
+  const now = ts();
+  if (pendingPay.type === 'bill') {
+    const bill = state.bills.find(b => b.id === pendingPay.bid);
+    if (!bill.payments) bill.payments = {};
+    bill.payments[pendingPay.sid] = { ts: now };
+    state.log.unshift({ type:'paid', msg:`${s.name} ha pagato ${bill.type}${bill.note?' ('+bill.note+')':''} — €${calcQuota(bill,pendingPay.sid).toFixed(2)}`, ts:now, color:'paid' });
+  } else {
+    const r = state.rents.find(x => x.id === pendingPay.rentId);
+    if (!r.paidMonths) r.paidMonths = {};
+    r.paidMonths[pendingPay.monthKey] = { ts: now };
+    state.log.unshift({ type:'paid', msg:`${s.name} ha pagato affitto ${pendingPay.monthKey} — €${r.amount.toFixed(2)}`, ts:now, color:'paid' });
+  }
+  saveState();
+  closeModal();
+  renderAll();
+  sw('dashboard');
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────────────────
+function chkAdm() {
+  const v = document.getElementById('adm-pin').value;
+  if (v === state.adminPin) {
+    adminUnlocked = true;
+    document.getElementById('admin-gate').style.display  = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    renderAdminPanel();
+  } else if (v.length === 4) {
+    document.getElementById('adm-pin-err').innerHTML = `<div class="alert error"><i class="ti ti-x"></i> PIN errato.</div>`;
+    document.getElementById('adm-pin').value = '';
+  }
+}
+
+function changeAdminPin() {
+  const np = document.getElementById('adm-new-pin').value;
+  if (np.length !== 4 || isNaN(np)) {
+    document.getElementById('adm-pin-change-msg').innerHTML = `<div class="alert error"><i class="ti ti-x"></i> Inserisci 4 cifre numeriche.</div>`;
+    return;
+  }
+  state.adminPin = np;
+  saveState();
+  document.getElementById('adm-pin-change-msg').innerHTML = `<div class="alert success"><i class="ti ti-check"></i> PIN proprietario aggiornato!</div>`;
+  document.getElementById('adm-new-pin').value = '';
+  setTimeout(() => { document.getElementById('adm-pin-change-msg').innerHTML = ''; }, 3000);
+}
+
+function renderAdminPanel() {
+  // Rents
+  const admRent = document.getElementById('adm-rent');
+  admRent.innerHTML = state.students.map((s, i) => {
+    const r = state.rents.find(x => x.studentId === s.id);
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="avatar" style="background:${SC[i]};color:${ST[i]}">${s.name.substring(0,2).toUpperCase()}</div>
+        <div style="flex:1;font-size:14px;font-weight:500">${s.name}</div>
+        ${r ? `<span class="badge ok"><i class="ti ti-check"></i> Configurato</span>` : '<span class="badge err"><i class="ti ti-alert-circle"></i> Nessun contratto</span>'}
+      </div>
+      ${r ? `<div style="font-size:12px;color:var(--text2);margin-bottom:8px">€${r.amount}/mese · ${fmtDate(r.startDate)} → ${r.endDate?fmtDate(r.endDate):'In corso'}</div>` : ''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <input type="number" id="rent-amt-${s.id}" placeholder="€/mese" value="${r?r.amount:''}" style="width:90px;padding:6px 8px;font-size:13px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif">
+        <input type="date" id="rent-start-${s.id}" value="${r?r.startDate:''}" style="padding:6px 8px;font-size:13px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif">
+        <input type="date" id="rent-end-${s.id}" value="${r&&r.endDate?r.endDate:''}" placeholder="Fine (opz.)" style="padding:6px 8px;font-size:13px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif">
+        <button class="btn sm primary" onclick="saveRent('${s.id}')"><i class="ti ti-check"></i> Salva</button>
+        ${r ? `<button class="btn sm danger" onclick="deleteRent('${s.id}')"><i class="ti ti-trash"></i></button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Students
+  document.getElementById('student-mgmt').innerHTML = state.students.map((s, i) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <div class="avatar" style="background:${SC[i]};color:${ST[i]}">${s.name.substring(0,2).toUpperCase()}</div>
+      <input type="text" value="${s.name}" id="sname-${s.id}" style="flex:1;border:1px solid var(--border2);border-radius:var(--r);padding:6px 9px;font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif">
+      <span style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace">PIN: <strong>${s.pin}</strong></span>
+      <button class="btn sm" onclick="saveSName('${s.id}')"><i class="ti ti-check"></i></button>
+      <button class="btn sm" onclick="changePin('${s.id}')"><i class="ti ti-key"></i></button>
+    </div>`).join('');
+
+  // Bills
+  const ab = document.getElementById('admin-bills');
+  if (!state.bills.length) { ab.innerHTML = `<div style="font-size:13px;color:var(--text2)">Nessuna bolletta.</div>`; return; }
+  ab.innerHTML = state.bills.map(b => `
+    <div class="prop-row">
+      <span style="font-size:16px">${ICONS[b.type]||'📄'}</span>
+      <div style="flex:1">
+        <span style="font-weight:500">${b.type}</span>${b.note ? ' — '+b.note : ''}
+        <div style="font-size:11px;color:var(--text2)">${paidCount(b)}/4 paganti · €${b.amount.toFixed(2)}${b.periodStart?' · prop.':''}</div>
+      </div>
+      <button class="btn sm" onclick="resetBill('${b.id}')" title="Reset pagamenti"><i class="ti ti-refresh"></i></button>
+      <button class="btn sm danger" onclick="deleteBill('${b.id}')" title="Elimina"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+
+// ─── RENT CRUD ────────────────────────────────────────────────────────────
+function saveRent(sid) {
+  const amt   = parseFloat(document.getElementById('rent-amt-'+sid).value);
+  const start = document.getElementById('rent-start-'+sid).value;
+  const end   = document.getElementById('rent-end-'+sid).value;
+  if (!amt || !start) { alert('Inserisci importo e data inizio.'); return; }
+  const s = state.students.find(x => x.id === sid);
+  const existing = state.rents.find(x => x.studentId === sid);
+  if (existing) { existing.amount = amt; existing.startDate = start; existing.endDate = end || null; }
+  else state.rents.push({ id:'r'+Date.now(), studentId:sid, amount:amt, startDate:start, endDate:end||null, paidMonths:{} });
+  state.log.unshift({ type:'added', msg:`Affitto aggiornato: ${s.name} €${amt}/mese`, ts:ts(), color:'added' });
+  saveState(); renderAll(); renderAdminPanel();
+}
+function deleteRent(sid) {
+  if (!confirm('Eliminare il contratto di affitto?')) return;
+  const s = state.students.find(x => x.id === sid);
+  state.rents = state.rents.filter(x => x.studentId !== sid);
+  state.log.unshift({ type:'reset', msg:`Contratto affitto eliminato: ${s.name}`, ts:ts(), color:'reset' });
+  saveState(); renderAll(); renderAdminPanel();
+}
+
+// ─── STUDENT CRUD ─────────────────────────────────────────────────────────
+function saveSName(sid) {
+  const s = state.students.find(x => x.id === sid);
+  const n = document.getElementById('sname-'+sid).value.trim();
+  if (!n) return;
+  s.name = n;
+  saveState(); renderAll();
+}
+function changePin(sid) {
+  const s = state.students.find(x => x.id === sid);
+  showModal(`
+    <div style="font-size:16px;font-weight:600;margin-bottom:4px"><i class="ti ti-key"></i> Cambia PIN — ${s.name}</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Inserisci un nuovo PIN a 4 cifre.</div>
+    <div class="fg"><label>Nuovo PIN</label>
+      <input type="password" id="new-pin" class="pin-input" maxlength="4" placeholder="••••">
+    </div>
+    <div id="pce"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal()">Annulla</button>
+      <button class="btn primary" onclick="savePin('${sid}')">Salva</button>
+    </div>`);
+}
+function savePin(sid) {
+  const np = document.getElementById('new-pin').value;
+  if (np.length !== 4 || isNaN(np)) {
+    document.getElementById('pce').innerHTML = `<div class="alert error"><i class="ti ti-x"></i> 4 cifre numeriche richieste.</div>`; return;
+  }
+  const s = state.students.find(x => x.id === sid);
+  s.pin = np;
+  state.log.unshift({ type:'added', msg:`PIN aggiornato per ${s.name}`, ts:ts(), color:'added' });
+  saveState(); closeModal(); renderAdminPanel();
+}
+
+// ─── BILL CRUD ────────────────────────────────────────────────────────────
+function resetBill(bid) {
+  if (!confirm('Azzerare tutti i pagamenti di questa bolletta?')) return;
+  const b = state.bills.find(x => x.id === bid);
+  b.payments = {};
+  state.log.unshift({ type:'reset', msg:`Reset pagamenti: ${b.type}`, ts:ts(), color:'reset' });
+  saveState(); renderAll();
+}
+function deleteBill(bid) {
+  if (!confirm('Eliminare definitivamente questa bolletta?')) return;
+  const b = state.bills.find(x => x.id === bid);
+  state.bills = state.bills.filter(x => x.id !== bid);
+  state.log.unshift({ type:'reset', msg:`Eliminata bolletta: ${b.type}`, ts:ts(), color:'reset' });
+  saveState(); renderAll();
+}
+
+// ─── ADD BILL ─────────────────────────────────────────────────────────────
+function renderStudentDates() {
+  const ps = document.getElementById('new-period-start').value;
+  const pe = document.getElementById('new-period-end').value;
+  const el = document.getElementById('student-dates');
+  el.innerHTML = state.students.map((s, i) => `
+    <div class="student-date-row">
+      <div class="avatar" style="background:${SC[i]};color:${ST[i]};width:24px;height:24px;font-size:10px">${s.name.substring(0,2).toUpperCase()}</div>
+      <div style="flex:1;font-size:13px">${s.name}</div>
+      <div style="font-size:12px;color:var(--text2)">Ingresso:</div>
+      <input type="date" id="sdate-${s.id}"
+        style="padding:5px 8px;font-size:12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif"
+        ${ps?'min="'+ps+'"':''} ${pe?'max="'+pe+'"':''} onchange="updateQuotaPreview()">
+    </div>`).join('');
+  updateQuotaPreview();
+}
+
+function updateQuotaPreview() {
+  const ps     = document.getElementById('new-period-start').value;
+  const pe     = document.getElementById('new-period-end').value;
+  const amount = parseFloat(document.getElementById('new-amount').value) || 0;
+  const el     = document.getElementById('quota-preview');
+  if (!ps || !pe || !amount) { el.innerHTML = ''; return; }
+  const pStart = new Date(ps+'T00:00:00');
+  const pEnd   = new Date(pe+'T00:00:00');
+  const totalDays = Math.round((pEnd - pStart)/86400000) + 1;
+  const fakeBill = { amount, periodStart:ps, periodEnd:pe, studentDates:{} };
+  state.students.forEach(s => {
+    const v = document.getElementById('sdate-'+s.id)?.value;
+    if (v) fakeBill.studentDates[s.id] = v;
+  });
+  const totalStudentDays = state.students.reduce((sum, s) => {
+    const se = fakeBill.studentDates[s.id] || ps;
+    const ss = new Date(se+'T00:00:00');
+    const es = ss < pStart ? pStart : ss;
+    if (es > pEnd) return sum;
+    return sum + Math.round((pEnd - es)/86400000) + 1;
+  }, 0);
+  const rows = state.students.map((s, i) => {
+    const se = fakeBill.studentDates[s.id] || ps;
+    const ss = new Date(se+'T00:00:00');
+    const es = ss < pStart ? pStart : ss;
+    if (es > pEnd) return `<div class="quota-row"><span>${s.name}</span><span style="color:var(--text2)">non presente — €0</span></div>`;
+    const days = Math.round((pEnd - es)/86400000) + 1;
+    const q    = totalStudentDays ? ((amount * days) / totalStudentDays) : 0;
+    return `<div class="quota-row"><span style="color:${ST[i]}">${s.name}</span><span style="font-weight:600">€${q.toFixed(2)} <span style="font-weight:400;color:var(--text2)">(${days}/${totalDays}gg)</span></span></div>`;
+  }).join('');
+  el.innerHTML = `<div class="quota-preview">
+    <div style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Anteprima quote</div>
+    ${rows}
+  </div>`;
+}
+
+function addBill() {
+  const type   = document.getElementById('new-type').value;
+  const amount = parseFloat(document.getElementById('new-amount').value);
+  const due    = document.getElementById('new-due').value;
+  const ps     = document.getElementById('new-period-start').value;
+  const pe     = document.getElementById('new-period-end').value;
+  const note   = document.getElementById('new-note').value.trim();
+  const msgEl  = document.getElementById('add-msg');
+  if (!amount || amount <= 0) { msgEl.innerHTML = `<div class="alert error"><i class="ti ti-x"></i> Importo non valido.</div>`; return; }
+  if (!due) { msgEl.innerHTML = `<div class="alert error"><i class="ti ti-x"></i> Inserisci la scadenza.</div>`; return; }
+  const studentDates = {};
+  state.students.forEach(s => { const v = document.getElementById('sdate-'+s.id)?.value; if (v) studentDates[s.id] = v; });
+  const dueF = new Date(due).toLocaleDateString('it-IT');
+  state.bills.push({ id:'b'+Date.now(), type, amount, due:dueF, note, periodStart:ps||null, periodEnd:pe||null, studentDates, payments:{} });
+  state.log.unshift({ type:'added', msg:`Aggiunta bolletta ${type}${note?' ('+note+')':''} — €${amount.toFixed(2)}${ps?' · '+fmtDate(ps)+' – '+fmtDate(pe):''}`, ts:ts(), color:'added' });
+  saveState();
+  msgEl.innerHTML = `<div class="alert success"><i class="ti ti-check"></i> Bolletta aggiunta con successo!</div>`;
+  ['new-amount','new-due','new-note','new-period-start','new-period-end'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('student-dates').innerHTML = '';
+  document.getElementById('quota-preview').innerHTML = '';
+  renderAll();
+  setTimeout(() => { msgEl.innerHTML = ''; }, 3000);
+}
+
+// ─── LOG ──────────────────────────────────────────────────────────────────
+function renderLog() {
+  const ll = document.getElementById('log-list');
+  if (!state.log.length) {
+    ll.innerHTML = `<div class="empty" style="padding:20px 0"><i class="ti ti-mood-empty"></i>Nessun evento registrato.</div>`;
+    return;
+  }
+  ll.innerHTML = state.log.map(e => `
+    <div class="log-row">
+      <div class="log-dot ${e.color}"></div>
+      <div style="flex:1">
+        <span>${e.msg}</span><br>
+        <span style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace">${e.ts}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────────────────────
+function renderAll() {
+  renderDash(); renderRents(); renderPayTab(); renderLog();
+  if (adminUnlocked) renderAdminPanel();
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────
+function sw(t) {
+  const tabs = ['dashboard','affitti','pagamento','admin','log'];
+  document.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('active', tabs[i] === t));
+  document.querySelectorAll('.sec').forEach((s, i) => s.classList.toggle('active', tabs[i] === t));
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────
+function showModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-root').style.display = 'flex';
+  setTimeout(() => { const i = document.querySelector('#modal-root input'); if (i) i.focus(); }, 50);
+}
+function closeModal() {
+  document.getElementById('modal-root').style.display = 'none';
+  pendingPay = null;
+}
+document.getElementById('modal-root').addEventListener('click', e => {
+  if (e.target.id === 'modal-root') closeModal();
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+loadState().then(() => renderAll());
+</script>
+</body>
+</html>
